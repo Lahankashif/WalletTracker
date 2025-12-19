@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wallet Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
+</head>
+
+<body class="bg-gray-100 p-5">
+    <div class="max-w-3xl mx-auto">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-gray-800">Wallet Tracker</h1>
+        </div>
+
+        <!-- Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-8">
+            <!-- Total Balance Card -->
+            <div class="bg-green-500 text-white p-5 rounded-lg shadow-md text-center">
+                <h3 class="text-lg">Total Balance</h3>
+                <div id="total-balance" class="text-2xl font-bold">0.00</div>
+                <small>Income - Expenses</small>
+            </div>
+
+            <!-- Total Income Card -->
+            <div class="bg-white p-5 rounded-lg shadow-md text-center">
+                <h3 class="text-lg text-gray-600">Total Income</h3>
+                <div id="total-income" class="text-2xl font-bold text-gray-800">0.00</div>
+                <small class="text-gray-500">All time income</small>
+            </div>
+
+            <!-- Total Expense Card -->
+            <div class="bg-white p-5 rounded-lg shadow-md text-center">
+                <h3 class="text-lg text-gray-600">Total Expenses</h3>
+                <div id="total-expense" class="text-2xl font-bold text-gray-800">0.00</div>
+                <small class="text-gray-500">All time expenses</small>
+            </div>
+        </div>
+
+        <!-- Buttons -->
+        <div class="flex justify-center gap-5 mb-8">
+            <button id="addIncome"
+                class="flex items-center gap-2 bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-lg shadow-md transition-all">
+                <i class="fas fa-plus-circle"></i>
+                Add Income
+            </button>
+
+            <button id="addExpense"
+                class="flex items-center gap-2 bg-red-500 hover:bg-red-600 text-white px-6 py-3 rounded-lg shadow-md transition-all">
+                <i class="fas fa-minus-circle"></i>
+                Add Expense
+            </button>
+        </div>
+
+        <!--Tables -->
+        <div class="bg-white p-5 rounded-lg shadow-md ">
+            <h2 class="text-xl font-bold mb-4">Transaction History</h2>
+
+
+            <div class="mb-4 flex justify-end">
+                <label for="filterType" class="mr-2 font-medium">Filter by Type:</label>
+                <select id="filterType" class="border border-gray-300 rounded px-3 py-1">
+                    <option value="all">All</option>
+                    <option value="income">Income</option>
+                    <option value="expense">Expense</option>
+                    <option value="splitExpense">Split Expense</option>
+                </select>
+            </div>
+
+
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-gray-200">
+                            <th class="p-3">Type</th>
+                            <th class="p-3">Description</th>
+                            <th class="p-3">Total Amount</th>
+                            <th class="p-3">Date</th>
+                            <th class="p-3">Shared Among</th>
+                            <th class="p-3">Amount per Person</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transaction-list" class="divide-y">
+                        <!-- Transactions will be dynamically added here -->
+                    </tbody>
+                </table>
+                <p id="no-transactions" class="text-center text-gray-500 py-4">No transactions found</p>
+            </div>
+        </div>
+
+        <!-- Income Form -->
+        <div id="income-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden">
+            <div class="bg-white p-6 rounded-lg shadow-md w-96">
+                <h2 class="text-xl font-bold mb-4">Add Income</h2>
+                <form id="income-form">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Source</label>
+                            <input type="text" id="income-source" required
+                                class="w-full p-2 border rounded focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Amount</label>
+                            <input type="number" id="income-amount" step="0.01" required
+                                class="w-full p-2 border rounded focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Date</label>
+                            <input type="date" id="income-date" required
+                                class="w-full p-2 border rounded focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                        </div>
+                    </div>
+                    <div class="flex justify-end gap-2 mt-6">
+                        <button type="button" class="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded"
+                            id="close-income">Cancel</button>
+                        <button type="submit" class="px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded">
+                            Add Income
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Expense Form -->
+        <div id="expense-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden">
+            <div class="bg-white p-6 rounded-lg shadow-md w-96">
+                <h2 class="text-xl font-bold mb-4">Add Expense</h2>
+                <form id="expense-form">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Category</label>
+                            <input type="text" id="expense-source" required
+                                class="w-full p-2 border rounded focus:ring-2 focus:ring-red-500 focus:border-red-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Amount</label>
+                            <input type="number" id="expense-amount" step="0.01" required
+                                class="w-full p-2 border rounded focus:ring-2 focus:ring-red-500 focus:border-red-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Date</label>
+                            <input type="date" id="expense-date" required
+                                class="w-full p-2 border rounded focus:ring-2 focus:ring-red-500 focus:border-red-500">
+                        </div>
+                    </div>
+                    <div id="checkBox">
+                        <div class="flex items-center mt-5 ml-20 gap-2">
+                            <input type="checkbox" id="myCheckbox"
+                                class="dark:border-white/20 dark:scale-100 transition-all duration-500 
+                                ease-in-out dark:hover:scale-110 dark:checked:scale-100 w-5 h-5">
+                            <label class="text-black dark:text-black">Split With Friends?</label>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-end gap-2 mt-6">
+                        <button type="button" class="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded"
+                            id="close-expense">Cancel</button>
+                        <button type="submit" class="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded">
+                            Add Expense
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+<!-- Split  -->
+<div id="split-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden">
+    <div class="bg-white p-6 rounded-lg shadow-md w-96">
+        <h2 class="text-xl font-bold mb-4">Add Expense</h2>
+        <form id="expense-form">
+            <div class="space-y-4">
+                <!-- Expense Name -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Expense Name</label>
+                    <input type="text" id="expense-name" required readonly
+                        class="w-full p-2 border rounded focus:ring-2 text-black focus:border-red-500 bg-gray-100">
+                </div>
+                <!-- Total Amount -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Total Amount</label>
+                    <input type="number" id="total-amount" step="0.01" required readonly
+                        class="w-full p-2 border rounded focus:ring-2 focus:ring-red-500 focus:border-red-500 bg-gray-100">
+                </div>
+                <!-- Number of People -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Number of People</label>
+                    <input type="number" id="number-of-people" required
+                        class="w-full p-2 border rounded focus:ring-2 focus:ring-red-500 focus:border-red-500">
+                </div>
+                <!-- List of People -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">List of People</label>
+                    <input type="text" id="list-of-people" required
+                        class="w-full p-2 border rounded focus:ring-2 focus:ring-red-500 focus:border-red-500"
+                        placeholder="Enter names separated by commas">
+                </div>
+            </div>
+            <!-- Button -->
+            <div class="flex justify-end gap-2 mt-6">
+                <button type="button" class="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded"
+                    id="close-modal">Cancel</button>
+                <button type="button" id="calculate-split" class="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded">
+                    Calculate Split
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+    <script src="script.js"></script>
+</body>
+
+</html>
